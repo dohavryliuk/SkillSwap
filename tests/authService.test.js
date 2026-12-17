@@ -3,8 +3,8 @@ const { ERROR_CODES, HTTP_STATUS, AUTH_CONFIG } = require('../src/config/constan
  
 describe('authService (US-001)', () => {
   const validInput = {
-    name: 'Дарина Гаврилюк',
-    email: 'daryna@skillswap.ua',
+    name: 'Олена Коваленко',
+    email: 'olena@skillswap.ua',
     password: 'Password1',
   };
  

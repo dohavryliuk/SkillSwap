@@ -8,8 +8,8 @@ describe('validation (US-001)', () => {
   test('should_return_valid_result_when_registration_payload_meets_all_rules', () => {
     // Arrange
     const payload = {
-      name: 'Дарина Гаврилюк',
-      email: 'daryna@skillswap.ua',
+      name: 'Олена Коваленко',
+      email: 'olena@skillswap.ua',
       password: 'Password1',
     };
     // Act
@@ -23,14 +23,14 @@ describe('validation (US-001)', () => {
     // Arrange
     const payload = {
       name: '  Дарина   Олександрівна  ',
-      email: '  DARYNA@SkillSwap.UA  ',
+      email: '  OLENA@SkillSwap.UA  ',
       password: 'Password1',
     };
     // Act
     const result = validateRegistrationInput(payload);
     // Assert
-    expect(result.sanitizedData.name).toBe('Дарина Олександрівна');
-    expect(result.sanitizedData.email).toBe('daryna@skillswap.ua');
+    expect(result.sanitizedData.name).toBe('Олена Петрівна');
+    expect(result.sanitizedData.email).toBe('olena@skillswap.ua');
   });
  
   test('should_accept_cyrillic_letter_when_password_is_on_min_8_char_boundary', () => {
@@ -44,7 +44,7 @@ describe('validation (US-001)', () => {
  
   test('should_reject_name_when_length_is_below_minimum_boundary', () => {
     // Arrange
-    const payload = { name: 'А', email: 'daryna@skillswap.ua', password: 'Password1' };
+    const payload = { name: 'А', email: 'olena@skillswap.ua', password: 'Password1' };
     // Act
     const result = validateRegistrationInput(payload);
     // Assert
@@ -54,7 +54,7 @@ describe('validation (US-001)', () => {
  
   test('should_reject_name_when_length_exceeds_maximum_boundary', () => {
     // Arrange
-    const payload = { name: 'А'.repeat(101), email: 'daryna@skillswap.ua', password: 'Password1' };
+    const payload = { name: 'А'.repeat(101), email: 'olena@skillswap.ua', password: 'Password1' };
     // Act
     const result = validateRegistrationInput(payload);
     // Assert
@@ -63,7 +63,7 @@ describe('validation (US-001)', () => {
  
   test('should_return_false_when_email_has_no_at_symbol', () => {
     // Arrange
-    const invalidEmail = 'daryna.skillswap.ua';
+    const invalidEmail = 'olena.skillswap.ua';
     // Act
     const result = isValidEmail(invalidEmail);
     // Assert

@@ -16,7 +16,7 @@ describe('authController (AI-generated & reviewed)', () => {
       registerUser: jest.fn().mockResolvedValue({ user: { id: 1, availableHours: 2 }, token: 'jwt_token' }),
     };
     const controller = createAuthController(mockService);
-    const req = { body: { name: 'Дарина Гаврилюк', email: 'd@skillswap.ua', password: 'Password1' } };
+    const req = { body: { name: 'Олена Коваленко', email: 'd@skillswap.ua', password: 'Password1' } };
     const res = createMockRes();
     // Act
     await controller.register(req, res);
@@ -47,7 +47,7 @@ describe('authController (AI-generated & reviewed)', () => {
     const conflict = new AuthError(MESSAGES.EMAIL_EXISTS, HTTP_STATUS.CONFLICT, ERROR_CODES.EMAIL_EXISTS);
     const mockService = { registerUser: jest.fn().mockRejectedValue(conflict) };
     const controller = createAuthController(mockService);
-    const req = { body: { name: 'Дарина Гаврилюк', email: 'd@skillswap.ua', password: 'Password1' } };
+    const req = { body: { name: 'Олена Коваленко', email: 'd@skillswap.ua', password: 'Password1' } };
     const res = createMockRes();
     // Act
     await controller.register(req, res);
@@ -60,7 +60,7 @@ describe('authController (AI-generated & reviewed)', () => {
     // Arrange
     const mockService = { registerUser: jest.fn().mockRejectedValue(new Error('SQL password leak')) };
     const controller = createAuthController(mockService);
-    const req = { body: { name: 'Дарина Гаврилюк', email: 'd@skillswap.ua', password: 'Password1' } };
+    const req = { body: { name: 'Олена Коваленко', email: 'd@skillswap.ua', password: 'Password1' } };
     const res = createMockRes();
     // Act
     await controller.register(req, res);

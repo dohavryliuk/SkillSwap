@@ -28,8 +28,8 @@ describe('User model (NFR-01)', () => {
     // Arrange
     const user = new User({
       id: 10,
-      name: 'Дарина Гаврилюк',
-      email: 'daryna@skillswap.ua',
+      name: 'Олена Коваленко',
+      email: 'olena@skillswap.ua',
       passwordHash: 'secret_hash',
       availableHours: 2,
     });
