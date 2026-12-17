@@ -2,7 +2,7 @@ const { validateRegistrationInput, validateLoginInput } = require('../utils/vali
 const { AuthError } = require('../services/authService');
 const { HTTP_STATUS, ERROR_CODES, MESSAGES } = require('../config/constants');
 
-function handleRegisterError(res, err) {
+function handleAuthError(res, err) {
   if (err instanceof AuthError) {
     return res.status(err.statusCode).json({ code: err.code, message: err.message });
   }
@@ -12,48 +12,49 @@ function handleRegisterError(res, err) {
   });
 }
 
+function respondValidationError(res, errors) {
+  return res.status(HTTP_STATUS.BAD_REQUEST).json({
+    code: ERROR_CODES.VALIDATION_ERROR,
+    errors,
+  });
+}
+
+function createAuthHandler({ validate, action, successStatus, successMessage }) {
+  return async function handler(req, res) {
+    const { isValid, errors, sanitizedData } = validate(req.body);
+    if (!isValid) {
+      return respondValidationError(res, errors);
+    }
+
+    try {
+      const result = await action(sanitizedData);
+      return res.status(successStatus).json({ message: successMessage, ...result });
+    } catch (err) {
+      return handleAuthError(res, err);
+    }
+  };
+}
+
 function createAuthController(authService) {
-  async function register(req, res) {
-    const { isValid, errors, sanitizedData } = validateRegistrationInput(req.body);
-    if (!isValid) {
-      return res.status(HTTP_STATUS.BAD_REQUEST).json({
-        code: ERROR_CODES.VALIDATION_ERROR,
-        errors,
-      });
-    }
+  const register = createAuthHandler({
+    validate: validateRegistrationInput,
+    action: (data) => authService.registerUser(data),
+    successStatus: HTTP_STATUS.CREATED,
+    successMessage: MESSAGES.REGISTRATION_SUCCESS,
+  });
 
-    try {
-      const result = await authService.registerUser(sanitizedData);
-      return res.status(HTTP_STATUS.CREATED).json({
-        message: MESSAGES.REGISTRATION_SUCCESS,
-        ...result,
-      });
-    } catch (err) {
-      return handleRegisterError(res, err);
-    }
-  }
-
-  async function login(req, res) {
-    const { isValid, errors, sanitizedData } = validateLoginInput(req.body);
-    if (!isValid) {
-      return res.status(HTTP_STATUS.BAD_REQUEST).json({
-        code: ERROR_CODES.VALIDATION_ERROR,
-        errors,
-      });
-    }
-
-    try {
-      const result = await authService.loginUser(sanitizedData);
-      return res.status(HTTP_STATUS.OK).json({
-        message: MESSAGES.LOGIN_SUCCESS,
-        ...result,
-      });
-    } catch (err) {
-      return handleRegisterError(res, err);
-    }
-  }
+  const login = createAuthHandler({
+    validate: validateLoginInput,
+    action: (data) => authService.loginUser(data),
+    successStatus: HTTP_STATUS.OK,
+    successMessage: MESSAGES.LOGIN_SUCCESS,
+  });
 
   return { register, login };
 }
 
-module.exports = { createAuthController, handleRegisterError };
+module.exports = {
+  createAuthController,
+  handleAuthError,
+  handleRegisterError: handleAuthError,
+};
