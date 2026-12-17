@@ -9,6 +9,11 @@ const INSERT_USER_SQL = `INSERT INTO users (name, email, password_hash, role, av
 const INSERT_BONUS_TX_SQL = `INSERT INTO hour_transactions (from_user_id, to_user_id, session_id, amount_hours, type)
   VALUES ($1, $2, $3, $4, $5)`;
 
+const SELECT_CREDENTIALS_SQL = `SELECT id, name, email, password_hash AS "passwordHash", role,
+  available_hours AS "availableHours", reserved_hours AS "reservedHours",
+  rating, is_blocked AS "isBlocked", created_at AS "createdAt"
+  FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1`;
+
 function mapDbError(err) {
   if (err && DB_UNIQUE_ERROR_CODES.includes(err.code)) {
     const conflict = new Error('Unique email constraint violated');
@@ -49,6 +54,11 @@ function createPgUserRepository(pool) {
     return rows[0] || null;
   }
 
+  async function findCredentialsByEmail(email) {
+    const { rows } = await pool.query(SELECT_CREDENTIALS_SQL, [email]);
+    return rows[0] || null;
+  }
+
   async function createUserWithBonus(data) {
     const client = await pool.connect();
     try {
@@ -65,7 +75,7 @@ function createPgUserRepository(pool) {
     }
   }
 
-  return { findByEmail, createUserWithBonus };
+  return { findByEmail, findCredentialsByEmail, createUserWithBonus };
 }
 
 module.exports = { createPgUserRepository, mapDbError };

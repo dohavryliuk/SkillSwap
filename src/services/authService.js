@@ -16,6 +16,14 @@ function createDuplicateEmailError() {
   return new AuthError(MESSAGES.EMAIL_EXISTS, HTTP_STATUS.CONFLICT, ERROR_CODES.EMAIL_EXISTS);
 }
 
+function createInvalidCredentialsError() {
+  return new AuthError(
+    MESSAGES.INVALID_CREDENTIALS,
+    HTTP_STATUS.UNAUTHORIZED,
+    ERROR_CODES.INVALID_CREDENTIALS,
+  );
+}
+
 function getJwtSecret(env = process.env) {
   const secret = env.JWT_SECRET;
   if (!secret || secret.trim().length < AUTH_CONFIG.MIN_JWT_SECRET_LENGTH) {
@@ -29,7 +37,10 @@ function getJwtSecret(env = process.env) {
 }
 
 function createDefaultPasswordHasher(saltRounds = AUTH_CONFIG.SALT_ROUNDS) {
-  return { hash: (plain) => bcrypt.hash(plain, saltRounds) };
+  return {
+    hash: (plain) => bcrypt.hash(plain, saltRounds),
+    compare: (plain, hash) => bcrypt.compare(plain, hash),
+  };
 }
 
 function createDefaultTokenService(secretProvider = getJwtSecret) {
@@ -91,7 +102,21 @@ function createAuthService(
     return { user: user.toPublicDTO(), token };
   }
 
-  return { registerUser };
+  async function loginUser({ email, password }) {
+    const record = await userRepository.findCredentialsByEmail(email);
+    if (!record) {
+      throw createInvalidCredentialsError();
+    }
+    const passwordMatches = await passwordHasher.compare(password, record.passwordHash);
+    if (!passwordMatches) {
+      throw createInvalidCredentialsError();
+    }
+    const user = new User(record);
+    const token = tokenService.sign({ sub: user.id, role: user.role });
+    return { user: user.toPublicDTO(), token };
+  }
+
+  return { registerUser, loginUser };
 }
 
 module.exports = {
