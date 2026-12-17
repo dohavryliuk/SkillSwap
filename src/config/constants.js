@@ -1,6 +1,8 @@
 const HTTP_STATUS = Object.freeze({
+  OK: 200,
   CREATED: 201,
   BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
   CONFLICT: 409,
   INTERNAL_SERVER_ERROR: 500,
 });
@@ -8,6 +10,7 @@ const HTTP_STATUS = Object.freeze({
 const ERROR_CODES = Object.freeze({
   VALIDATION_ERROR: 'VALIDATION_ERROR',
   EMAIL_EXISTS: 'EMAIL_EXISTS',
+  INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
   CONFIG_ERROR: 'CONFIG_ERROR',
   INTERNAL_ERROR: 'INTERNAL_ERROR',
 });
@@ -29,6 +32,8 @@ const MESSAGES = Object.freeze({
   EMAIL_EXISTS: 'Користувач із таким email уже існує',
   CONFIG_ERROR: 'Серверна конфігурація JWT відсутня або некоректна',
   INTERNAL_ERROR: 'Внутрішня помилка сервера',
+  INVALID_CREDENTIALS: 'Невірний email або пароль',
+  LOGIN_SUCCESS: 'Вхід виконано успішно.',
   REGISTRATION_SUCCESS: `Реєстрація успішна. Нараховано ${AUTH_CONFIG.STARTING_BONUS_HOURS} стартові години.`,
 });
 
