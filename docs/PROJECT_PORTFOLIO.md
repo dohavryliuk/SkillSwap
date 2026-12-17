@@ -1,4 +1,4 @@
-# Project Portfolio: SkillSwap
+﻿# Project Portfolio: SkillSwap
 
 Вебплатформа взаємного навчання та пошуку наставників за системою «банку годин» (1 година навчання = 1 кредит часу).
 
@@ -20,7 +20,7 @@
 |----|------|-----------------------|-----------|
 | ЛР1 | Ідея та середовище | Бріф, Проєктне бачення, Специфікація v0.1, склад команди | [project_brief.md](project_brief.md), [vision_document.md](vision_document.md), [product_specification_v0_1.md](product_specification_v0_1.md), [team_composition.md](team_composition.md) |
 | ЛР2 | Вимоги (SRS) | SRS, User Stories US-001…US-010, GitHub Issues | [SRS.docx](SRS.docx), [Issues](https://github.com/dohavryliuk/SkillSwap/issues) |
-| ЛР3 | Планування (Agile) | GitHub Projects (Kanban) | [Projects](https://github.com/dohavryliuk/SkillSwap/projects) |
+| ЛР3 | Планування (Agile) | GitHub Projects (Kanban) | [Projects](https://github.com/users/dohavryliuk/projects/1) |
 | ЛР4 | BPMN 2.0 | Діаграма процесу обміну навичками | [skillswap_bpmn.png](diagrams/skillswap_bpmn.png), [diargam.drawio](diagrams/diargam.drawio) |
 | ЛР5 | Архітектура (UML) | Use Case, Class, Sequence (PlantUML) | [usecase.png](diagrams/usecase.png), [class.png](diagrams/class.png), [use_case.puml](diagrams/use_case.puml), [class.puml](diagrams/class.puml), [sequence_skill_exchange.puml](diagrams/sequence_skill_exchange.puml) |
 | ЛР6 | Розробка (Git) | Реєстрація US-001, feature-гілки, Pull Requests, історія комітів | [src/](../src/), [Pull requests](https://github.com/dohavryliuk/SkillSwap/pulls), [Commits](https://github.com/dohavryliuk/SkillSwap/commits) |
