@@ -1,4 +1,4 @@
-const { validateRegistrationInput } = require('../utils/validation');
+const { validateRegistrationInput, validateLoginInput } = require('../utils/validation');
 const { AuthError } = require('../services/authService');
 const { HTTP_STATUS, ERROR_CODES, MESSAGES } = require('../config/constants');
 
@@ -33,7 +33,27 @@ function createAuthController(authService) {
     }
   }
 
-  return { register };
+  async function login(req, res) {
+    const { isValid, errors, sanitizedData } = validateLoginInput(req.body);
+    if (!isValid) {
+      return res.status(HTTP_STATUS.BAD_REQUEST).json({
+        code: ERROR_CODES.VALIDATION_ERROR,
+        errors,
+      });
+    }
+
+    try {
+      const result = await authService.loginUser(sanitizedData);
+      return res.status(HTTP_STATUS.OK).json({
+        message: MESSAGES.LOGIN_SUCCESS,
+        ...result,
+      });
+    } catch (err) {
+      return handleRegisterError(res, err);
+    }
+  }
+
+  return { register, login };
 }
 
 module.exports = { createAuthController, handleRegisterError };
