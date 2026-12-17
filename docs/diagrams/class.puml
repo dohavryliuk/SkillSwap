@@ -1,0 +1,92 @@
+@startuml
+class User {
+  - id: Long
+  - fullName: String
+  - email: String
+  - passwordHash: String
+  - rating: Decimal
+  + register(): void
+  + login(): boolean
+  + updateRating(newRating: Decimal): void
+}
+
+class HourBankAccount {
+  - id: Long
+  - availableHours: Decimal
+  - reservedHours: Decimal
+  + hasEnoughHours(amount: Decimal): boolean
+  + reserve(amount: Decimal): void
+  + release(amount: Decimal): void
+  + transferTo(target: HourBankAccount, amount: Decimal): void
+}
+
+class HourTransaction {
+  - id: Long
+  - amount: Decimal
+  - type: TransactionType
+  - createdAt: DateTime
+  + getSummary(): String
+}
+
+class Skill {
+  - id: Long
+  - name: String
+  - category: String
+  - level: String
+  + getInfo(): String
+}
+
+class Booking {
+  - id: Long
+  - durationHours: Decimal
+  - status: BookingStatus
+  - createdAt: DateTime
+  - expiresAt: DateTime
+  + confirm(): void
+  + reject(): void
+  + expire(): void
+  + complete(): void
+}
+
+class Review {
+  - id: Long
+  - score: int
+  - comment: String
+  - createdAt: DateTime
+  + validateScore(): boolean
+}
+
+class BookingService {
+  + createBooking(learnerId: Long, mentorId: Long, skillId: Long): Booking
+  + confirmBooking(bookingId: Long): Booking
+  + cancelBooking(bookingId: Long, expired: boolean): Booking
+  + completeBooking(bookingId: Long, score: int, comment: String): Booking
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  EXPIRED
+  COMPLETED
+}
+
+enum TransactionType {
+  INITIAL_BONUS
+  RESERVE
+  RELEASE
+  TRANSFER
+}
+
+User "1" *-- "1" HourBankAccount : owns
+HourBankAccount "1" *-- "0..*" HourTransaction : records
+User "0..*" o-- "0..*" Skill : competency
+User "1" --> "0..*" Booking : requests
+User "1" --> "0..*" Booking : accepts
+Booking "0..*" --> "1" Skill : topic
+Booking "1" --> "0..1" Review : has
+BookingService ..> Booking : manages
+BookingService ..> HourBankAccount : reserves/transfers
+Booking ..> BookingStatus
+HourTransaction ..> TransactionType
+@enduml

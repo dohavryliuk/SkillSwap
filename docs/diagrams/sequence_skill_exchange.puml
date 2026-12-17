@@ -1,0 +1,127 @@
+@startuml
+actor "Учень" as Learner
+participant "Web UI" as UI
+participant "BookingController" as Ctrl
+participant "BookingService" as Service
+participant "HourBankService" as Bank
+database "База даних\n(PostgreSQL/SQLite)" as DB
+actor "Наставник" as Mentor
+
+== 1. Подання заявки та перевірка балансу ==
+
+Learner -> UI : Надсилає заявку (mentorId, skillId, 1 год)
+activate UI
+UI -> Ctrl : POST /api/bookings
+activate Ctrl
+Ctrl -> Service : createBooking(learnerId, mentorId, skillId)
+activate Service
+Service -> Bank : checkAndReserveHour(learnerId, 1)
+activate Bank
+Bank -> DB : SELECT available_balance
+activate DB
+DB --> Bank : balance
+deactivate DB
+
+alt Баланс >= 1 год
+  Bank -> DB : UPDATE account (reserve 1 год) & INSERT transaction (RESERVE)
+  activate DB
+  DB --> Bank : OK
+  deactivate DB
+  Bank --> Service : reserved = true
+else Баланс < 1 год
+  Bank --> Service : reserved = false
+end
+deactivate Bank
+
+alt reserved == true
+  Service -> DB : INSERT booking (status = PENDING)
+  activate DB
+  DB --> Service : bookingId
+  deactivate DB
+  Service --> Ctrl : 201 Created (PENDING)
+  Ctrl --> UI : Заявку створено
+  UI --> Learner : Очікування відповіді наставника
+else reserved == false
+  Service --> Ctrl : 400 Bad Request (INSUFFICIENT_HOURS)
+  Ctrl --> UI : Помилка: недостатньо годин
+  UI --> Learner : Відмова (брак годин на балансі)
+end
+deactivate Service
+deactivate Ctrl
+deactivate UI
+
+== 2. Розгляд заявки наставником ==
+
+opt Заявка створена (status = PENDING)
+  alt Наставник підтверджує (< 24 год)
+    Mentor -> UI : Підтверджує заявку
+    activate UI
+    UI -> Ctrl : PATCH /api/bookings/{id}/confirm
+    activate Ctrl
+    Ctrl -> Service : confirmBooking(bookingId)
+    activate Service
+    Service -> DB : UPDATE booking (status = CONFIRMED)
+    activate DB
+    DB --> Service : OK
+    deactivate DB
+    Service --> Ctrl : 200 OK (CONFIRMED)
+    deactivate Service
+    Ctrl --> UI : Підтвердження бронювання
+    deactivate Ctrl
+    UI --> Learner : Заняття підтверджено
+    deactivate UI
+
+    note over Learner, Mentor : 3. Проведення онлайн-заняття (1 год) та взаєморозрахунок
+
+    Learner -> UI : Підтверджує заняття та залишає відгук
+    activate UI
+    UI -> Ctrl : POST /api/bookings/{id}/complete
+    activate Ctrl
+    Ctrl -> Service : completeBooking(bookingId, rating, comment)
+    activate Service
+    Service -> Bank : transferHour(learnerId, mentorId, 1)
+    activate Bank
+    Bank -> DB : UPDATE accounts (TRANSFER 1 год)
+    activate DB
+    DB --> Bank : OK
+    deactivate DB
+    Bank --> Service : transferred = true
+    deactivate Bank
+    Service -> DB : INSERT review, UPDATE rating & status = COMPLETED
+    activate DB
+    DB --> Service : OK
+    deactivate DB
+    Service --> Ctrl : 200 OK (COMPLETED)
+    deactivate Service
+    Ctrl --> UI : Обмін завершено
+    deactivate Ctrl
+    UI --> Learner : Відгук збережено, рейтинг оновлено
+    deactivate UI
+  else Наставник відхиляє або тайм-аут 24 год
+    Mentor -> UI : Відхиляє заявку\n(або спрацьовує таймер 24 год)
+    activate UI
+    UI -> Ctrl : PATCH /api/bookings/{id}/cancel
+    activate Ctrl
+    Ctrl -> Service : cancelBooking(bookingId)
+    activate Service
+    Service -> Bank : releaseHour(learnerId, 1)
+    activate Bank
+    Bank -> DB : UPDATE accounts (RELEASE 1 год)
+    activate DB
+    DB --> Bank : OK
+    deactivate DB
+    Bank --> Service : released = true
+    deactivate Bank
+    Service -> DB : UPDATE booking (status = REJECTED / EXPIRED)
+    activate DB
+    DB --> Service : OK
+    deactivate DB
+    Service --> Ctrl : 200 OK (CANCELLED)
+    deactivate Service
+    Ctrl --> UI : Заявку скасовано
+    deactivate Ctrl
+    UI --> Learner : 1 год повернуто на баланс
+    deactivate UI
+  end
+end
+@enduml
