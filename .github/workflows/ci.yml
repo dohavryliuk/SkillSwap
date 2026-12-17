@@ -1,0 +1,42 @@
+name: CI – Автоматичне тестування
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      # Крок 1: клонуємо репозиторій
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Крок 2: Node.js 20 з кешуванням npm
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      # Крок 3: чиста установка залежностей за package-lock.json
+      - name: Install dependencies
+        run: npm ci
+
+      # Крок 4: unit-тести з покриттям (поріг 60% задано в jest.config.js);
+      # якщо тест падає або покриття нижче порогу – job завершується з помилкою
+      - name: Run unit tests with coverage
+        run: npm run test:coverage
+
+      # Крок 5: зберігаємо звіт покриття навіть якщо тести не пройшли
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: coverage/
+          retention-days: 7

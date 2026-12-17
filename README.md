@@ -1,5 +1,7 @@
 # SkillSwap
 
+![CI](https://github.com/dohavryliuk/SkillSwap/actions/workflows/ci.yml/badge.svg)
+
 **SkillSwap** — вебплатформа взаємного навчання (peer-to-peer tutoring) та пошуку репетиторів-наставників за системою «банку годин».
 
 ## Про проєкт
@@ -21,15 +23,25 @@
 ## Структура репозиторію
 ```text
 SkillSwap/
-├── docs/                        # Проєктна документація (SRS, діаграми, специфікації)
-│   ├── 01-project-brief.md      # Бріф проєкту
-│   ├── 02-vision-document.md    # Проєктне бачення (Vision Document)
-│   ├── 03-product-spec-v0.1.md  # Попередня специфікація продукту v0.1
-│   └── 04-team.md               # Склад команди та розподіл ролей
-├── src/                         # Вихідний код застосунку
-├── .gitignore                   # Виключення Git для середовища Node.js
-└── README.md                    # Загальний опис проєкту
+├── .github/workflows/ci.yml     # CI: автоматичний запуск тестів (GitHub Actions)
+├── docs/                        # Документація (SRS, діаграми, специфікації, Project Portfolio)
+├── src/                         # Вихідний код (модуль реєстрації US-001)
+├── tests/                       # Unit-тести (Jest)
+├── jest.config.js               # Конфігурація Jest та поріг покриття 60%
+├── package.json
+└── README.md
 ```
+
+## Запуск тестів
+```bash
+npm ci
+npm test               # unit-тести
+npm run test:coverage  # тести зі звітом покриття
+```
+
+## Документація
+Навігатор по всіх артефактах лабораторних робіт: [docs/PROJECT_PORTFOLIO.md](docs/PROJECT_PORTFOLIO.md)
+
 ## Моделі бізнес-процесів (BPMN 2.0)
 * [Діаграма процесу обміну навичками та взаєморозрахунку в «банку годин»](docs/diagrams/skillswap_bpmn.png)
 ## Автор проєкту
