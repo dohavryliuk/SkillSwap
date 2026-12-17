@@ -1,0 +1,42 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Користувач" as User
+actor "Учень" as Learner
+actor "Наставник" as Mentor
+
+Learner --|> User
+Mentor --|> User
+
+rectangle "Платформа SkillSwap" {
+  usecase "Зареєструватись у системі" as UC1
+  usecase "Нарахувати стартовий баланс" as UC2
+  usecase "Увійти в систему" as UC3
+  usecase "Заповнити матрицю компетенцій" as UC4
+  usecase "Знайти наставника (US-004)" as UC5
+  usecase "Підібрати взаємну пару обміну" as UC6
+  usecase "Подати заявку на заняття (US-006)" as UC7
+  usecase "Зарезервувати 1 годину" as UC8
+  usecase "Розглянути заявку на заняття (US-007)" as UC9
+  usecase "Підтвердити заняття та переказати годину (US-008)" as UC10
+  usecase "Залишити відгук і оцінку (US-009)" as UC11
+  usecase "Оновити рейтинг наставника" as UC12
+}
+
+User --> UC1
+User --> UC3
+User --> UC4
+
+Learner --> UC5
+Learner --> UC7
+Learner --> UC10
+
+Mentor --> UC9
+
+UC1 ..> UC2 : <<include>>
+UC7 ..> UC8 : <<include>>
+UC11 ..> UC12 : <<include>>
+UC6 ..> UC5 : <<extend>>
+UC11 ..> UC10 : <<extend>>
+@enduml
