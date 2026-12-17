@@ -1,6 +1,6 @@
 const { createAuthService, AuthError } = require('../src/services/authService');
 const { createPgUserRepository } = require('../src/repositories/userRepository.example');
-const { ERROR_CODES, HTTP_STATUS } = require('../src/config/constants');
+const { ERROR_CODES, HTTP_STATUS, AUTH_CONFIG } = require('../src/config/constants');
 
 describe('authService.loginUser (US-002)', () => {
   const record = {
@@ -37,6 +37,20 @@ describe('authService.loginUser (US-002)', () => {
     await expect(service.loginUser({ email: 'x@y.ua', password: 'Password1' })).rejects.toMatchObject({
       statusCode: HTTP_STATUS.UNAUTHORIZED,
       code: ERROR_CODES.INVALID_CREDENTIALS,
+    });
+  });
+
+  test('should_compare_against_dummy_hash_when_user_is_not_found', async () => {
+    const { service, passwordHasher } = buildService(null);
+    await expect(service.loginUser({ email: 'x@y.ua', password: 'Password1' })).rejects.toBeInstanceOf(AuthError);
+    expect(passwordHasher.compare).toHaveBeenCalledWith('Password1', AUTH_CONFIG.DUMMY_PASSWORD_HASH);
+  });
+
+  test('should_throw_403_when_account_is_blocked', async () => {
+    const { service } = buildService({ ...record, isBlocked: true });
+    await expect(service.loginUser({ email: record.email, password: 'Password1' })).rejects.toMatchObject({
+      statusCode: HTTP_STATUS.FORBIDDEN,
+      code: ERROR_CODES.ACCOUNT_BLOCKED,
     });
   });
 

@@ -104,12 +104,19 @@ function createAuthService(
 
   async function loginUser({ email, password }) {
     const record = await userRepository.findCredentialsByEmail(email);
-    if (!record) {
+    // Compare against a dummy hash for unknown emails so response time does not reveal
+    // whether the account exists (user enumeration protection).
+    const hashToCheck = record ? record.passwordHash : AUTH_CONFIG.DUMMY_PASSWORD_HASH;
+    const passwordMatches = await passwordHasher.compare(password, hashToCheck);
+    if (!record || !passwordMatches) {
       throw createInvalidCredentialsError();
     }
-    const passwordMatches = await passwordHasher.compare(password, record.passwordHash);
-    if (!passwordMatches) {
-      throw createInvalidCredentialsError();
+    if (record.isBlocked) {
+      throw new AuthError(
+        MESSAGES.ACCOUNT_BLOCKED,
+        HTTP_STATUS.FORBIDDEN,
+        ERROR_CODES.ACCOUNT_BLOCKED,
+      );
     }
     const user = new User(record);
     const token = tokenService.sign({ sub: user.id, role: user.role });
