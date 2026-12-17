@@ -24,6 +24,23 @@ function createInvalidCredentialsError() {
   );
 }
 
+function createAccountBlockedError() {
+  return new AuthError(
+    MESSAGES.ACCOUNT_BLOCKED,
+    HTTP_STATUS.FORBIDDEN,
+    ERROR_CODES.ACCOUNT_BLOCKED,
+  );
+}
+
+function assertLoginAllowed(record, passwordMatches) {
+  if (!record || !passwordMatches) {
+    throw createInvalidCredentialsError();
+  }
+  if (record.isBlocked) {
+    throw createAccountBlockedError();
+  }
+}
+
 function getJwtSecret(env = process.env) {
   const secret = env.JWT_SECRET;
   if (!secret || secret.trim().length < AUTH_CONFIG.MIN_JWT_SECRET_LENGTH) {
@@ -108,16 +125,7 @@ function createAuthService(
     // whether the account exists (user enumeration protection).
     const hashToCheck = record ? record.passwordHash : AUTH_CONFIG.DUMMY_PASSWORD_HASH;
     const passwordMatches = await passwordHasher.compare(password, hashToCheck);
-    if (!record || !passwordMatches) {
-      throw createInvalidCredentialsError();
-    }
-    if (record.isBlocked) {
-      throw new AuthError(
-        MESSAGES.ACCOUNT_BLOCKED,
-        HTTP_STATUS.FORBIDDEN,
-        ERROR_CODES.ACCOUNT_BLOCKED,
-      );
-    }
+    assertLoginAllowed(record, passwordMatches);
     const user = new User(record);
     const token = tokenService.sign({ sub: user.id, role: user.role });
     return { user: user.toPublicDTO(), token };
