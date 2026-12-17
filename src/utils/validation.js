@@ -60,7 +60,23 @@ function validateRegistrationInput(payload = {}, rules = REGISTRATION_RULES) {
   };
 }
 
+function validateLoginInput(payload = {}) {
+  const email = normalizeEmail(payload.email);
+  const password = typeof payload.password === 'string' ? payload.password : '';
+  const errors = [];
+
+  if (!EMAIL_REGEX.test(email)) {
+    errors.push('Вкажіть коректну адресу електронної пошти');
+  }
+  if (password.length === 0) {
+    errors.push('Вкажіть пароль');
+  }
+
+  return { isValid: errors.length === 0, errors, sanitizedData: { email, password } };
+}
+
 module.exports = {
+  validateLoginInput,
   sanitizeText,
   normalizeEmail,
   isValidEmail,
