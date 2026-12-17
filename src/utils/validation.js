@@ -60,23 +60,35 @@ function validateRegistrationInput(payload = {}, rules = REGISTRATION_RULES) {
   };
 }
 
-function validateLoginInput(payload = {}) {
-  const email = normalizeEmail(payload.email);
-  const password = typeof payload.password === 'string' ? payload.password : '';
-  const errors = [];
+function sanitizeLoginPayload(payload = {}) {
+  return {
+    email: normalizeEmail(payload.email),
+    password: typeof payload.password === 'string' ? payload.password : '',
+  };
+}
 
-  if (!EMAIL_REGEX.test(email)) {
-    errors.push('Вкажіть коректну адресу електронної пошти');
-  }
-  if (password.length === 0) {
-    errors.push('Вкажіть пароль');
-  }
+const LOGIN_RULES = Object.freeze([
+  {
+    check: ({ email }) => EMAIL_REGEX.test(email),
+    message: 'Вкажіть коректну адресу електронної пошти',
+  },
+  {
+    check: ({ password }) => password.length > 0,
+    message: 'Вкажіть пароль',
+  },
+]);
 
-  return { isValid: errors.length === 0, errors, sanitizedData: { email, password } };
+function validateLoginInput(payload = {}, rules = LOGIN_RULES) {
+  const sanitizedData = sanitizeLoginPayload(payload);
+  const errors = rules.filter((rule) => !rule.check(sanitizedData)).map((rule) => rule.message);
+
+  return { isValid: errors.length === 0, errors, sanitizedData };
 }
 
 module.exports = {
   validateLoginInput,
+  sanitizeLoginPayload,
+  LOGIN_RULES,
   sanitizeText,
   normalizeEmail,
   isValidEmail,
