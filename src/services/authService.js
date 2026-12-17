@@ -102,6 +102,12 @@ async function persistUserWithBonus(userRepository, payload) {
   }
 }
 
+function buildAuthResult(userRecord, tokenService) {
+  const user = new User(userRecord);
+  const token = tokenService.sign({ sub: user.id, role: user.role });
+  return { user: user.toPublicDTO(), token };
+}
+
 function createAuthService(
   userRepository,
   {
@@ -114,9 +120,7 @@ function createAuthService(
     const passwordHash = await passwordHasher.hash(password);
     const payload = buildNewUserPayload({ name, email, passwordHash });
     const createdRecord = await persistUserWithBonus(userRepository, payload);
-    const user = new User(createdRecord);
-    const token = tokenService.sign({ sub: user.id, role: user.role });
-    return { user: user.toPublicDTO(), token };
+    return buildAuthResult(createdRecord, tokenService);
   }
 
   async function loginUser({ email, password }) {
@@ -126,9 +130,7 @@ function createAuthService(
     const hashToCheck = record ? record.passwordHash : AUTH_CONFIG.DUMMY_PASSWORD_HASH;
     const passwordMatches = await passwordHasher.compare(password, hashToCheck);
     assertLoginAllowed(record, passwordMatches);
-    const user = new User(record);
-    const token = tokenService.sign({ sub: user.id, role: user.role });
-    return { user: user.toPublicDTO(), token };
+    return buildAuthResult(record, tokenService);
   }
 
   return { registerUser, loginUser };
