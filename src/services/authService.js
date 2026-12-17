@@ -1,0 +1,105 @@
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+const { User, UserRole, TransactionType } = require('../models/User');
+const { HTTP_STATUS, ERROR_CODES, AUTH_CONFIG, MESSAGES } = require('../config/constants');
+
+class AuthError extends Error {
+  constructor(message, statusCode, code) {
+    super(message);
+    this.name = 'AuthError';
+    this.statusCode = statusCode;
+    this.code = code;
+  }
+}
+
+function createDuplicateEmailError() {
+  return new AuthError(MESSAGES.EMAIL_EXISTS, HTTP_STATUS.CONFLICT, ERROR_CODES.EMAIL_EXISTS);
+}
+
+function getJwtSecret(env = process.env) {
+  const secret = env.JWT_SECRET;
+  if (!secret || secret.trim().length < AUTH_CONFIG.MIN_JWT_SECRET_LENGTH) {
+    throw new AuthError(
+      MESSAGES.CONFIG_ERROR,
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      ERROR_CODES.CONFIG_ERROR,
+    );
+  }
+  return secret;
+}
+
+function createDefaultPasswordHasher(saltRounds = AUTH_CONFIG.SALT_ROUNDS) {
+  return { hash: (plain) => bcrypt.hash(plain, saltRounds) };
+}
+
+function createDefaultTokenService(secretProvider = getJwtSecret) {
+  return {
+    sign: (payload) =>
+      jwt.sign(payload, secretProvider(), { expiresIn: AUTH_CONFIG.JWT_EXPIRES_IN }),
+  };
+}
+
+async function ensureEmailAvailable(userRepository, email) {
+  const existingUser = await userRepository.findByEmail(email);
+  if (existingUser) {
+    throw createDuplicateEmailError();
+  }
+}
+
+function buildNewUserPayload({ name, email, passwordHash }) {
+  return {
+    name,
+    email,
+    passwordHash,
+    role: UserRole.USER,
+    availableHours: AUTH_CONFIG.STARTING_BONUS_HOURS,
+    reservedHours: AUTH_CONFIG.INITIAL_RESERVED_HOURS,
+    bonusTransaction: {
+      fromUserId: null,
+      sessionId: null,
+      amountHours: AUTH_CONFIG.STARTING_BONUS_HOURS,
+      type: TransactionType.BONUS,
+    },
+  };
+}
+
+async function persistUserWithBonus(userRepository, payload) {
+  try {
+    return await userRepository.createUserWithBonus(payload);
+  } catch (err) {
+    if (err && err.code === ERROR_CODES.EMAIL_EXISTS) {
+      throw createDuplicateEmailError();
+    }
+    throw err;
+  }
+}
+
+function createAuthService(
+  userRepository,
+  {
+    passwordHasher = createDefaultPasswordHasher(),
+    tokenService = createDefaultTokenService(),
+  } = {},
+) {
+  async function registerUser({ name, email, password }) {
+    await ensureEmailAvailable(userRepository, email);
+    const passwordHash = await passwordHasher.hash(password);
+    const payload = buildNewUserPayload({ name, email, passwordHash });
+    const createdRecord = await persistUserWithBonus(userRepository, payload);
+    const user = new User(createdRecord);
+    const token = tokenService.sign({ sub: user.id, role: user.role });
+    return { user: user.toPublicDTO(), token };
+  }
+
+  return { registerUser };
+}
+
+module.exports = {
+  createAuthService,
+  AuthError,
+  getJwtSecret,
+  createDuplicateEmailError,
+  ensureEmailAvailable,
+  buildNewUserPayload,
+  persistUserWithBonus,
+};
