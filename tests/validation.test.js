@@ -22,7 +22,7 @@ describe('validation (US-001)', () => {
   test('should_normalize_email_and_trim_spaces_when_input_has_extra_whitespace', () => {
     // Arrange
     const payload = {
-      name: '  Дарина   Олександрівна  ',
+      name: '  Олена   Петрівна  ',
       email: '  OLENA@SkillSwap.UA  ',
       password: 'Password1',
     };
